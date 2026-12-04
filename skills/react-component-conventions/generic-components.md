@@ -32,6 +32,11 @@ export const SegmentedChoice = <Choice extends string>({
 The call site passes its own type and its state setter as they are, with no `as` cast:
 
 ```tsx
+import { useState } from "react";
+import type { FC } from "react";
+
+import { SegmentedChoice } from "./SegmentedChoice";
+
 type Density = "compact" | "roomy";
 
 export const DensityPicker: FC = () => {
@@ -50,6 +55,6 @@ export const DensityPicker: FC = () => {
 };
 ```
 
-In a `.tsx` file a bare `<Choice>` parses as a JSX tag. Constrain the parameter (`<Choice extends string>`), or when no constraint fits, write a trailing comma (`<Item,>`).
+In a `.tsx` file a bare `<Choice>` parses as a JSX tag. Constrain the parameter (`<Choice extends string>`), or when no constraint fits, write a trailing comma (`<Choice,>`).
 
 Only the declaration differs: the props interface's name and locality, the hook, the Service file, and the layout follow the same rules as any other component.

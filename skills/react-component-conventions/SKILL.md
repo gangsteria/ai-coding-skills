@@ -54,7 +54,7 @@ A **generic** component — one that takes a type parameter — is the one shape
 
 A component earns a type parameter when both hold: its callers each bring their own type, and it hands values of that type back through a callback. Otherwise type the prop as `string` or a fixed type and keep `FC`.
 
-Read [`generic-components.md`](generic-components.md) before writing a generic component — it gives the declaration, a cast-free call site, and the type-parameter form that parses in a `.tsx` file.
+Read [`generic-components.md`](generic-components.md) before writing or reviewing a generic component — it gives the declaration, a cast-free call site, and the type-parameter form that parses in a `.tsx` file.
 
 ## Stateful Logic
 
