@@ -10,7 +10,7 @@ loop for building at the story, both belong to the `storybook` skill.
 
 ## Component Shape
 
-Use `FC` for React function components:
+Use `FC` for React function components — every one except a generic component (see Generic Components):
 
 ```tsx
 import type { FC } from "react";
@@ -47,6 +47,14 @@ const runStream = async (agent: Agent) => {
     // ...
 };
 ```
+
+### Generic Components
+
+A **generic** component — one that takes a type parameter — is the one shape `FC` cannot carry. Write it as a generic arrow function whose props interface takes the same parameter.
+
+A component earns a type parameter when both hold: its callers each bring their own type, and it hands values of that type back through a callback. Otherwise type the prop as `string` or a fixed type and keep `FC`.
+
+Read [`generic-components.md`](generic-components.md) before writing or reviewing a generic component — it gives the declaration, a cast-free call site, and the type-parameter form that parses in a `.tsx` file.
 
 ## Stateful Logic
 
