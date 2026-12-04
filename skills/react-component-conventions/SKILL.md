@@ -10,7 +10,7 @@ loop for building at the story, both belong to the `storybook` skill.
 
 ## Component Shape
 
-Use `FC` for React function components:
+Use `FC` for React function components — every one except a **generic** component (see Generic Components):
 
 ```tsx
 import type { FC } from "react";
@@ -47,6 +47,60 @@ const runStream = async (agent: Agent) => {
     // ...
 };
 ```
+
+### Generic Components
+
+A **generic** component — one that takes a type parameter — is the one shape `FC` cannot carry. Write it as a generic arrow function whose props interface takes the same parameter:
+
+```tsx
+interface SegmentedChoiceProps<Key extends string> {
+    segments: { key: Key; label: string }[];
+    chosen: Key;
+    onChoose: (key: Key) => void;
+}
+
+export const SegmentedChoice = <Key extends string>({
+    segments,
+    chosen,
+    onChoose,
+}: SegmentedChoiceProps<Key>) => (
+    <div role="group">
+        {segments.map(({ key, label }) => (
+            <button
+                key={key}
+                type="button"
+                aria-pressed={key === chosen}
+                onClick={() => onChoose(key)}
+            >
+                {label}
+            </button>
+        ))}
+    </div>
+);
+```
+
+The caller's own type flows through the props and back out of the callback, so the call site carries no `as` cast:
+
+```tsx
+type Density = "compact" | "roomy";
+
+const [density, setDensity] = useState<Density>("compact");
+
+<SegmentedChoice
+    segments={[
+        { key: "compact", label: "Compact" },
+        { key: "roomy", label: "Roomy" },
+    ]}
+    chosen={density}
+    onChoose={setDensity}
+/>
+```
+
+A component earns a type parameter when both hold: its callers each bring their own type, and it hands values of that type back through a callback. Otherwise type the prop as `string` or a fixed type and keep `FC`.
+
+In a `.tsx` file a bare `<Key>` parses as a JSX tag. Constrain the parameter (`<Key extends string>`), or when no constraint fits, write a trailing comma (`<Item,>`).
+
+The type parameter changes only the declaration: the props interface, hook, Service file, and layout follow the same rules as any other component.
 
 ## Stateful Logic
 
