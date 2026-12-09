@@ -46,6 +46,10 @@ Show the maintainer, in one stop:
 - the **commit subject**, plus a short outline of the body, for every commit the diff splits
   into
 
+Each commit carries one logical change. A diff that both refactors and changes behaviour
+splits into a `refactor` commit and a `feat`/`fix` commit, so each one reads and reverts on
+its own.
+
 Then stop. `git switch -c`, `git checkout -b` and `git commit` all wait until they answer.
 
 Approval covers this diff and expires with it. A branch that already has commits retires
@@ -60,7 +64,8 @@ commit about to be created, or both.
 
 ## 3. Write the commit — append only
 
-Create the approved branch now if it does not exist, then commit onto it.
+Create the approved branch now if it does not exist. Before each commit, run the repo's
+typecheck and the tests that cover the change, then commit onto it.
 
 Every approved message becomes a **new commit**. History is append-only, so a mistake in an
 earlier commit is fixed by a follow-up commit, never by rewriting the commit that carries it:
@@ -87,6 +92,10 @@ and each message passes every rule below.
 
 `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. The same vocabulary serves both the
 commit `<type>` and the branch `<type>`.
+
+A `refactor` changes no behaviour and no test assertion. It may update a test's imports and
+names to follow a rename or a move; a change to what a test asserts rides in a `test`,
+`feat` or `fix` commit.
 
 ### Branch names
 
