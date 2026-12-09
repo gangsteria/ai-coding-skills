@@ -93,8 +93,9 @@ and each message passes every rule below.
 `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. The same vocabulary serves both the
 commit `<type>` and the branch `<type>`.
 
-A `refactor` changes no behaviour and leaves every test file untouched (`*.test.*`,
-`*.spec.*`, `__tests__/`); a test change rides in a `test`, `feat` or `fix` commit.
+A `refactor` changes no behaviour and no test assertion. It may update a test's imports and
+names to follow a rename or a move; a change to what a test asserts rides in a `test`,
+`feat` or `fix` commit.
 
 ### Branch names
 
