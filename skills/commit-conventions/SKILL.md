@@ -64,8 +64,10 @@ commit about to be created, or both.
 
 ## 3. Write the commit — append only
 
-Create the approved branch now if it does not exist. Before each commit, run the repo's
-typecheck and the tests that cover the change, then commit onto it.
+Create the approved branch now if it does not exist. Before each commit, the checks the project
+documents for a commit are green on this diff; where it names none, the narrowest checks that
+cover the changed files (type-check, tests). A run already green on the same diff counts. Then
+commit onto it.
 
 Every approved message becomes a **new commit**. History is append-only, so a mistake in an
 earlier commit is fixed by a follow-up commit, never by rewriting the commit that carries it:
