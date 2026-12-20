@@ -37,6 +37,12 @@ Done when: the loop runs, or the handoff names why it was skipped.
 - **Fixed point.** Save one commit SHA for the whole loop. For uncommitted work, use
   `git rev-parse HEAD`. To review the branch's commits too, use `git merge-base <base-branch> HEAD`,
   or resolve the supplied base commit to a SHA. Keep this SHA through every round.
+- **Checks.** Before any reviewer starts, run the checks the project documents for a change handed
+  to review; where it names none, the narrowest checks that cover the changed files (format check,
+  lint, type-check, tests). Fix each failure you can trace to a line of the change: a review round
+  is not spent on what a command finds. These fixes are part of the change the first round reviews.
+  Any other failure, or one that survives three attempts to fix it, is a blocker: go to step 6 with
+  it.
 - **Change.** In each round, run `git diff <base-sha>` for committed, staged and unstaged changes to
   tracked files. Run `git ls-files --others --exclude-standard` and read each listed file as a new
   file; Git diff does not include untracked files.
@@ -53,9 +59,9 @@ Done when: the loop runs, or the handoff names why it was skipped.
   kind of change in the diff (screenshots, a journey run, a generated artifact), produce it now and
   hand it to every review round.
 
-Done when: the base SHA is saved, the tracked diff or untracked-file list is non-empty, the spec is
-written out in full for the reviewers or marked unavailable, and any evidence the project requires
-is fresh.
+Done when: the base SHA is saved, the checks pass, the tracked diff or untracked-file list is
+non-empty, the spec is written out in full for the reviewers or marked unavailable, and any
+evidence the project requires is fresh; or a failing check goes to step 6 as a blocker.
 
 ## 2. Review round
 
@@ -73,14 +79,14 @@ Run them in parallel where the agent supports it, sequentially otherwise, and wa
 reports; never leave a reviewer running in the background. A round without both reviewers'
 reports, or with a review you wrote in their place, does not count: rerun it once, without counting
 the rerun as a round. If the rerun also lacks a report, or `code-review` is unavailable or cannot
-review the supplied change and spec, stop and report the blocker. Keep the two reports separate,
+review the supplied change and spec, go to step 6 with the blocker. Keep the two reports separate,
 then label each in-scope finding using [Labels](labels.md) and record its ground; list out-of-scope
 findings separately.
 
 Pass every finding to step 3, including when all findings are trivial or this was the third round.
 
 Done when: both reports came from the fresh reviewers, every finding is labelled or listed as out
-of scope, and every non-trivial finding states its ground; or a blocker is reported.
+of scope, and every non-trivial finding states its ground; or a blocker goes to step 6.
 
 ## 3. Fix
 
@@ -144,8 +150,7 @@ Done when: the fixes require no further review, or a blocker is ready to hand ov
 
 ## 5. Final checks
 
-Run the narrowest checks that cover every file in the final diff, tracked and untracked (tests,
-type-check, lint, format check), using the project's own commands.
+Run the step 1 checks again, on the final diff: every file in it, tracked and untracked.
 
 Repair each failing check, classifying the repair with [Fix risk](labels.md#fix-risk) like any fix:
 
@@ -155,7 +160,8 @@ Repair each failing check, classifying the repair with [Fix risk](labels.md#fix-
 - **requires another review** otherwise: leave the check failing and report it as a blocker, with
   the proposed repair as text.
 
-When a check still fails after three repair attempts, stop and report it as a blocker.
+A check that still fails after three repair attempts, counted across every run of this step, is a
+blocker: report it.
 
 Done when: every check passes on the final diff, or each failing check is reported as a blocker.
 
