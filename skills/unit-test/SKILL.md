@@ -72,6 +72,61 @@ describe("OrderReferenceService", () => {
 });
 ```
 
+## Property Tests
+
+- In a project with a property-testing library, write a property test, beside the example cases, for every rule the requirement states as always, never or every. Look for such rules in money and totals, permissions, parsing, dates and ordering.
+- In a project without one, cover the rule with example cases and name it in your report as a candidate for a property test.
+- Take each property from the requirement, not from what the code returns today. When the requirement does not settle it, ask.
+- Choose from these shapes:
+    - round trip: reading what was written returns the original;
+    - bound: stock never drops below zero;
+    - idempotence: applying the same event twice equals applying it once;
+    - oracle: the result matches a slow, obviously correct version written in the test.
+- One property alone passes a trivial implementation (a total that is always zero is never negative). Pair it with a second property or with example cases.
+- Pin the seed in a named constant, so a failure repeats on the next run.
+- Named generators (`anyPrice`) are the Arrange phase.
+- When a property fails, add the shrunk counterexample as an example case before fixing the code.
+
+Example:
+
+```ts
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { calculateTotal } from "../OrderTotalService";
+
+const PROPERTY_SEED = { seed: 20260510 };
+const anyPrice = fc.integer({ min: 0, max: 100_000 });
+const anyDiscount = fc.integer({ min: 0, max: 200_000 });
+
+describe("OrderTotalService", () => {
+    describe("calculateTotal", () => {
+        it("never returns a negative total, however large the discount", () => {
+            fc.assert(
+                fc.property(anyPrice, anyDiscount, (price, discount) => {
+                    const total = calculateTotal(price, discount);
+
+                    expect(total).toBeGreaterThanOrEqual(0);
+                }),
+                PROPERTY_SEED,
+            );
+        });
+
+        it("returns the price when there is no discount", () => {
+            fc.assert(
+                fc.property(anyPrice, (price) => {
+                    const noDiscount = 0;
+
+                    const total = calculateTotal(price, noDiscount);
+
+                    expect(total).toBe(price);
+                }),
+                PROPERTY_SEED,
+            );
+        });
+    });
+});
+```
+
 ## Verify
 
 - Run the narrowest relevant test command, for example `npm run test:unit -- src/components/MenuCatalog/CatalogNavigation/__tests__/CatalogNavigationService.test.ts`.
